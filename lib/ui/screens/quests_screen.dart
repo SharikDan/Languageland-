@@ -3,11 +3,17 @@ import 'package:ayas_languageland/data/quests_data.dart';
 import 'package:ayas_languageland/logic/services/app_state.dart';
 import 'package:ayas_languageland/logic/services/app_localizations.dart';
 import 'package:ayas_languageland/models/quest_def.dart';
+import 'package:ayas_languageland/logic/services/audio_service.dart';
 
-// Ð­ÐºÑ€Ð°Ð½ ÐºÐ²ÐµÑÑ‚Ð¾Ð² / Quests screen
-class QuestsScreen extends StatelessWidget {
+// Экран квестов / Quests screen
+class QuestsScreen extends StatefulWidget {
   const QuestsScreen({super.key});
 
+  @override
+  State<QuestsScreen> createState() => _QuestsScreenState();
+}
+
+class _QuestsScreenState extends State<QuestsScreen> {
   @override
   Widget build(BuildContext context) {
     const accent = Color(0xFFE91E63);
@@ -20,7 +26,7 @@ class QuestsScreen extends StatelessWidget {
     int getProgressForQuest(String id) {
       switch (id) {
         case 'reach_level_10': return AppState.level;
-        case 'learn_10_kanji': return 3;
+        case 'learn_10_kanji': return 3; // Заглушка
         case 'learn_20_words': return AppState.learnedWords.length;
         case 'daily_practice_7': return AppState.currentStreak;
         default: return 0;
@@ -58,26 +64,32 @@ class QuestsScreen extends StatelessWidget {
                   final isEn = AppLoc.lang.value == 'en';
                   final title = isEn ? quest.titleEn : quest.title;
                   final desc = isEn ? quest.descriptionEn : quest.description;
-                  final isClaimed = AppState.claimedQuests.contains(quest.id);
-                  final currentProgress = getProgressForQuest(quest.id);
+                  final currentProgress = getProgressForQuest(quest.id).clamp(0, quest.targetCount);
                   final isCompleted = currentProgress >= quest.targetCount;
-                  
-                  // Ð’Ñ‹Ð±Ð¸Ñ€Ð°ÐµÐ¼ ÑÐ·Ñ‹Ðº Ð´Ð»Ñ ÐºÐ²ÐµÑÑ‚Ð° / Choose language for quest
-                  final isEn = AppLoc.lang.value == 'en';
-                  final title = isEn ? quest.titleEn : quest.title;
-                  final desc = isEn ? quest.descriptionEn : quest.description;
+                  final isClaimed = AppState.claimedQuests.contains(quest.id);
 
                   return _QuestCard(
+                    quest: quest,
                     title: title,
                     description: desc,
-                    quest: quest,
-                    currentProgress: currentProgress.clamp(0, quest.targetCount),
+                    currentProgress: currentProgress,
                     isCompleted: isCompleted,
+                    isClaimed: isClaimed,
                     cardColor: cardColor,
                     textColor: textColor,
                     subTextColor: subTextColor,
                     accent: accent,
                     isDark: isDark,
+                    onClaim: () {
+                      if (!isClaimed && isCompleted) {
+                        AudioService.playSound('achievement.mp3');
+                        setState(() {
+                          AppState.claimedQuests.add(quest.id);
+                          AppState.addXP(quest.reward);
+                          AppState.save();
+                        });
+                      }
+                    },
                   );
                 },
               ),
@@ -90,29 +102,32 @@ class QuestsScreen extends StatelessWidget {
 }
 
 class _QuestCard extends StatelessWidget {
+  final QuestDef quest;
   final String title;
   final String description;
-  final QuestDef quest;
-  final bool isClaimed;
   final int currentProgress;
   final bool isCompleted;
+  final bool isClaimed;
   final Color cardColor;
   final Color textColor;
   final Color subTextColor;
   final Color accent;
   final bool isDark;
+  final VoidCallback onClaim;
 
   const _QuestCard({
+    required this.quest,
     required this.title,
     required this.description,
-    required this.quest, required this.isClaimed,
     required this.currentProgress,
     required this.isCompleted,
+    required this.isClaimed,
     required this.cardColor,
     required this.textColor,
     required this.subTextColor,
     required this.accent,
     required this.isDark,
+    required this.onClaim,
   });
 
   @override
@@ -126,15 +141,23 @@ class _QuestCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: cardColor,
         borderRadius: BorderRadius.circular(16),
-        border: isCompleted ? Border.all(color: completeColor, width: 2) : null,
+        border: isCompleted ? Border.all(color: isClaimed ? Colors.transparent : completeColor, width: 2) : null,
         boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: isDark ? 0.2 : 0.04), blurRadius: 10, offset: const Offset(0, 4))],
       ),
       child: Row(
         children: [
           Container(
-            width: 56, height: 56,
-            decoration: BoxDecoration(color: isCompleted ? completeColor.withValues(alpha: 0.1) : accent.withValues(alpha: 0.1), shape: BoxShape.circle),
-            child: Icon(isCompleted ? Icons.check_circle : Icons.flag, color: isCompleted ? completeColor : accent, size: 28),
+            width: 56,
+            height: 56,
+            decoration: BoxDecoration(
+              color: isClaimed ? Colors.grey.withValues(alpha: 0.1) : (isCompleted ? completeColor.withValues(alpha: 0.1) : accent.withValues(alpha: 0.1)),
+              shape: BoxShape.circle,
+            ),
+            child: Icon(
+              isClaimed ? Icons.check : (isCompleted ? Icons.card_giftcard : Icons.flag),
+              color: isClaimed ? Colors.grey : (isCompleted ? completeColor : accent),
+              size: 28,
+            ),
           ),
           const SizedBox(width: 20),
           Expanded(
@@ -144,35 +167,18 @@ class _QuestCard extends StatelessWidget {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Text(title, style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: textColor)),
-                    if (isClaimed)
-                      const Icon(Icons.check_circle, color: Colors.green, size: 28)
-                    else if (isCompleted)
-                      ElevatedButton(
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: Colors.amber,
-                          foregroundColor: Colors.white,
-                          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-                          minimumSize: Size.zero,
-                        ),
-                        onPressed: () {
-                          AppState.claimQuest(quest.id, quest.reward);
-                          setState(() {}); // Обновить UI
-                        },
-                        child: Text('+${quest.reward} XP', style: const TextStyle(fontWeight: FontWeight.bold)),
-                      )
-                    else
-                      Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                        decoration: BoxDecoration(color: Colors.amber.withValues(alpha: 0.15), borderRadius: BorderRadius.circular(999)),
-                        child: Row(
-                          children: [
-                            const Icon(Icons.bolt, color: Colors.amber, size: 16),
-                            const SizedBox(width: 4),
-                            Text('+${quest.reward} XP', style: const TextStyle(color: Colors.amber, fontWeight: FontWeight.bold, fontSize: 12)),
-                          ],
-                        ),
+                    Expanded(child: Text(title, style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: textColor))),
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                      decoration: BoxDecoration(color: Colors.amber.withValues(alpha: 0.15), borderRadius: BorderRadius.circular(999)),
+                      child: Row(
+                        children: [
+                          const Icon(Icons.bolt, color: Colors.amber, size: 16),
+                          const SizedBox(width: 4),
+                          Text('+${quest.reward} XP', style: const TextStyle(color: Colors.amber, fontWeight: FontWeight.bold, fontSize: 12)),
+                        ],
                       ),
+                    ),
                   ],
                 ),
                 const SizedBox(height: 4),
@@ -184,14 +190,32 @@ class _QuestCard extends StatelessWidget {
                       child: ClipRRect(
                         borderRadius: BorderRadius.circular(999),
                         child: LinearProgressIndicator(
-                          value: progressPercent, minHeight: 10,
+                          value: progressPercent,
+                          minHeight: 10,
                           backgroundColor: isDark ? const Color(0xFF23232F) : Colors.grey.shade200,
-                          color: isCompleted ? completeColor : accent,
+                          color: isClaimed ? Colors.grey : (isCompleted ? completeColor : accent),
                         ),
                       ),
                     ),
                     const SizedBox(width: 12),
-                    Text('$currentProgress / ${quest.targetCount}', style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold, color: isCompleted ? completeColor : subTextColor)),
+                    Text('$currentProgress / ${quest.targetCount}', style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold, color: isClaimed ? Colors.grey : (isCompleted ? completeColor : subTextColor))),
+                    if (isCompleted && !isClaimed) ...[
+                      const SizedBox(width: 12),
+                      ElevatedButton(
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: completeColor,
+                          foregroundColor: Colors.white,
+                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(999)),
+                          minimumSize: const Size(0, 32),
+                          padding: const EdgeInsets.symmetric(horizontal: 16),
+                        ),
+                        onPressed: onClaim,
+                        child: Text(AppLoc.t('claim') ?? 'Claim', style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold)),
+                      ),
+                    ] else if (isClaimed) ...[
+                      const SizedBox(width: 12),
+                      const Icon(Icons.check_circle, color: Colors.grey),
+                    ]
                   ],
                 ),
               ],
