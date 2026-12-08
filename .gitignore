@@ -40,3 +40,6 @@
 **/ios/DerivedData/
 **/ios/**/xcuserdata
 *.ipa
+# Build artifacts
+**/android/build/
+**/build/

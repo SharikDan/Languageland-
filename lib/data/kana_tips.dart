@@ -1,4 +1,4 @@
-﻿class KanaTips {
+class KanaTips {
   // Умные и развернутые объяснения
   static const Map<String, String> explanations = {
     'あ': 'Буква «А» запуталась в шарфе и говорит: «А-а-а!». Звучит как «а».',
