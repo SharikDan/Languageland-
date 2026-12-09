@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:ayas_languageland/logic/services/local_llm_service.dart';
 import 'package:ayas_languageland/logic/services/audio_service.dart';
 import 'package:ayas_languageland/logic/services/ai_service.dart';
+import 'package:ayas_languageland/theme/app_colors.dart';
 import 'package:ayas_languageland/widgets/aya_loading_widget.dart';
 
 class ChatScreen extends StatefulWidget {
@@ -104,11 +105,11 @@ class _ChatScreenState extends State<ChatScreen> {
 
   @override
   Widget build(BuildContext context) {
-    const accent = Color(0xFFE91E63);
+    const accent = AppColors.lightPrimary;
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final bgColor = isDark ? const Color(0xFF0F0F17) : const Color(0xFFFFF5F8);
-    final cardColor = isDark ? const Color(0xFF1C1C28) : Colors.white;
-    final textColor = isDark ? const Color(0xFFEDEDF2) : const Color(0xFF2C2C2C);
+    final bgColor = bgOf(context);
+    final cardColor = surfaceOf(context);
+    final textColor = isDark ? AppColors.darkTextPrimary : AppColors.lightTextPrimary;
 
     return Scaffold(
       backgroundColor: bgColor,
@@ -182,7 +183,7 @@ class _ChatScreenState extends State<ChatScreen> {
                     child: TextField(
                       controller: _controller,
                       enabled: !_isModelLoading,
-                      decoration: InputDecoration(hintText: _isModelLoading ? 'Waiting for Aya...' : 'Type a message...', filled: true, fillColor: isDark ? const Color(0xFF23232F) : const Color(0xFFFFF5F8), border: OutlineInputBorder(borderRadius: BorderRadius.circular(999), borderSide: BorderSide.none)),
+                      decoration: InputDecoration(hintText: _isModelLoading ? 'Waiting for Aya...' : 'Type a message...', filled: true, fillColor: surfaceAltOf(context), border: OutlineInputBorder(borderRadius: BorderRadius.circular(999), borderSide: BorderSide.none)),
                       onSubmitted: _sendMessage,
                     ),
                   ),
