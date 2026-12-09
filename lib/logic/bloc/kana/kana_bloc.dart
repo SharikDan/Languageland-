@@ -3,7 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:ayas_languageland/models/kana_char.dart';
 import 'package:ayas_languageland/data/hiragana_data.dart';
 import 'package:ayas_languageland/data/katakana_data.dart';
-import 'package:ayas_languageland/logic/services/app_state.dart';
+import 'package:ayas_languageland/logic/repositories/progress_repository.dart';
 import 'package:ayas_languageland/logic/services/tts_service.dart';
 import 'package:ayas_languageland/logic/services/app_localizations.dart';
 import 'kana_event.dart';
@@ -11,6 +11,13 @@ import 'kana_state.dart';
 
 class KanaBloc extends Bloc<KanaEvent, KanaState> {
   final Random _random = Random();
+
+  /// Репозиторий прогресса внедряется через конструктор (Dependency Injection),
+  /// чтобы BLoC не зависел от глобального статического фасада AppState.
+  /// По умолчанию используется shared-инстанс ProgressRepository, поэтому
+  /// вызов `KanaBloc()` в UI остаётся рабочим без изменений.
+  final ProgressRepository _progress;
+
   late List<KanaChar> _dataset;
   late List<KanaChar> _shuffledChars;
   int _currentIndex = 0;
@@ -18,7 +25,9 @@ class KanaBloc extends Bloc<KanaEvent, KanaState> {
   int _wrongCount = 0;
   String _currentMode = 'hiragana';
 
-  KanaBloc() : super(const KanaInitial()) {
+  KanaBloc({ProgressRepository? progressRepository})
+      : _progress = progressRepository ?? ProgressRepository.instance,
+        super(const KanaInitial()) {
     on<KanaInitEvent>(_onInit);
     on<KanaSwitchModeEvent>(_onSwitchMode);
     on<KanaSelectEvent>(_onSelect);
@@ -58,14 +67,14 @@ class KanaBloc extends Bloc<KanaEvent, KanaState> {
     final correctString = isEn ? current.currentChar.romaji : '${current.currentChar.romajiRu} (${current.currentChar.romaji})';
 
     final isCorrect = current.selectedRomaji == correctString;
-    final cardId = AppState.cardId(current.currentChar.type, current.currentChar.char);
+    final cardId = _progress.cardId(current.currentChar.type, current.currentChar.char);
 
-    AppState.recordAnswer(cardId, isCorrect);
+    _progress.recordAnswer(cardId, isCorrect);
 
     if (isCorrect) {
       _correctCount++;
-      AppState.addXP(10);
-      AppState.updateStreak();
+      _progress.addXP(10);
+      _progress.updateStreak();
       emit(KanaCorrect(
         currentChar: current.currentChar,
         correctRomaji: current.currentChar.romaji,
