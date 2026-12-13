@@ -1,4 +1,5 @@
 ﻿import 'package:flutter/material.dart';
+
 class AppColors {
   static const Color backgroundDark = Color(0xFF05070C);
   static const Color surfaceDark = Color(0xFF0A0D12);
