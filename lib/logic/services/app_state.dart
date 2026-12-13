@@ -5,8 +5,8 @@ import 'package:ayas_languageland/logic/repositories/progress_repository.dart';
 import 'package:ayas_languageland/logic/repositories/settings_repository.dart';
 import 'package:ayas_languageland/logic/repositories/profile_repository.dart';
 
-/// AppState Ñ‚ÐµÐ¿ÐµÑ€ÑŒ Ð²Ñ‹ÑÑ‚ÑƒÐ¿Ð°ÐµÑ‚ ÐºÐ°Ðº Ð¤ÐÐ¡ÐÐ” Ð´Ð»Ñ Ñ€ÐµÐ¿Ð¾Ð·Ð¸Ñ‚Ð¾Ñ€Ð¸ÐµÐ².
-/// Ð’ÐµÑÑŒ ÑÑƒÑ‰ÐµÑÑ‚Ð²ÑƒÑŽÑ‰Ð¸Ð¹ ÐºÐ¾Ð´ (ÑÐºÑ€Ð°Ð½Ñ‹, BLoC) Ð¿Ñ€Ð¾Ð´Ð¾Ð»Ð¶Ð°ÐµÑ‚ Ñ€Ð°Ð±Ð¾Ñ‚Ð°Ñ‚ÑŒ Ð±ÐµÐ· Ð¸Ð·Ð¼ÐµÐ½ÐµÐ½Ð¸Ð¹!
+/// AppState ├СтАЪ├Р┬╡├Р┬┐├Р┬╡├СтВм├С┼Т ├Р┬▓├СтА╣├С┬Б├СтАЪ├С╞Т├Р┬┐├Р┬░├Р┬╡├СтАЪ ├Р┬║├Р┬░├Р┬║ ├Р┬д├Р┬Р├Р┬б├Р┬Р├РтАЭ ├Р┬┤├Р┬╗├С┬П ├СтВм├Р┬╡├Р┬┐├Р┬╛├Р┬╖├Р┬╕├СтАЪ├Р┬╛├СтВм├Р┬╕├Р┬╡├Р┬▓.
+/// ├РтАЩ├Р┬╡├С┬Б├С┼Т ├С┬Б├С╞Т├СтА░├Р┬╡├С┬Б├СтАЪ├Р┬▓├С╞Т├С┼╜├СтА░├Р┬╕├Р┬╣ ├Р┬║├Р┬╛├Р┬┤ (├С┬Н├Р┬║├СтВм├Р┬░├Р┬╜├СтА╣, BLoC) ├Р┬┐├СтВм├Р┬╛├Р┬┤├Р┬╛├Р┬╗├Р┬╢├Р┬░├Р┬╡├СтАЪ ├СтВм├Р┬░├Р┬▒├Р┬╛├СтАЪ├Р┬░├СтАЪ├С┼Т ├Р┬▒├Р┬╡├Р┬╖ ├Р┬╕├Р┬╖├Р┬╝├Р┬╡├Р┬╜├Р┬╡├Р┬╜├Р┬╕├Р┬╣!
 class AppState {
   AppState._();
 
@@ -14,7 +14,7 @@ class AppState {
   static SettingsRepository get _settings => SettingsRepository.instance;
   static ProfileRepository get _profile => ProfileRepository.instance;
 
-  // === Ð“Ð•Ð¢Ð¢Ð•Ð Ð« / Ð¡Ð•Ð¢Ð¢Ð•Ð Ð« (Ð¿Ñ€Ð¾ÐºÑÐ¸ Ðº Ñ€ÐµÐ¿Ð¾Ð·Ð¸Ñ‚Ð¾Ñ€Ð¸ÑÐ¼) ===
+  // === ├РтАЬ├РтАв├Р┬в├Р┬в├РтАв├Р┬а├Р┬л / ├Р┬б├РтАв├Р┬в├Р┬в├РтАв├Р┬а├Р┬л (├Р┬┐├СтВм├Р┬╛├Р┬║├С┬Б├Р┬╕ ├Р┬║ ├СтВм├Р┬╡├Р┬┐├Р┬╛├Р┬╖├Р┬╕├СтАЪ├Р┬╛├СтВм├Р┬╕├С┬П├Р┬╝) ===
   static int get xp => _progress.xp;
   static set xp(int v) => _progress.xp = v;
 
@@ -60,7 +60,7 @@ class AppState {
 
   static ValueNotifier<bool> get themeNotifier => _settings.themeNotifier;
 
-  // === ÐœÐ•Ð¢ÐžÐ”Ð« (Ð¿Ñ€Ð¾ÐºÑÐ¸ Ðº Ñ€ÐµÐ¿Ð¾Ð·Ð¸Ñ‚Ð¾Ñ€Ð¸ÑÐ¼) ===
+  // === ├Р┼У├РтАв├Р┬в├Р┼╛├РтАЭ├Р┬л (├Р┬┐├СтВм├Р┬╛├Р┬║├С┬Б├Р┬╕ ├Р┬║ ├СтВм├Р┬╡├Р┬┐├Р┬╛├Р┬╖├Р┬╕├СтАЪ├Р┬╛├СтВм├Р┬╕├С┬П├Р┬╝) ===
   static Future<void> load() async {
     await Future.wait([
       _progress.load(),
