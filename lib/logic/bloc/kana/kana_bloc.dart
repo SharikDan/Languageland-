@@ -14,24 +14,23 @@ class KanaBloc extends Bloc<KanaEvent, KanaState> {
   }
 
   void _onInit(KanaInitEvent event, Emitter<KanaState> emit) {
-    // Твоя логика инициализации (например, загрузка первой карточки)
+    // Твоя логика инициализации
   }
 
   Future<void> _onCheck(KanaCheckEvent event, Emitter<KanaState> emit) async {
     try {
-      // ⚠️ ВАЖНО: Замени эту строку на реальную проверку из твоего стейта!
-      // Например: bool isCorrect = state.selectedRomaji == state.currentCard.romaji;
-      bool isCorrect = true; 
-
-      await _progressRepository.recordAnswer(isCorrect);
+      // 1. Записываем ответ
+      await _progressRepository.recordAnswer(event.isCorrect);
       
-      if (isCorrect) {
+      // 2. Начисляем XP, если ответ верный
+      if (event.isCorrect) {
         await _progressRepository.addXP(10);
       }
       
+      // 3. Сохраняем прогресс
       await _progressRepository.saveProgress();
 
-      // emit(KanaSuccess(isCorrect: isCorrect)); // Раскомментируй и подставь свой стейт
+      // emit(ТвоеСостояниеУспеха()); // Раскомментируй и подставь свой стейт, если нужно
     } catch (e) {
       print('Error in KanaBloc: $e');
     }

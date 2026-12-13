@@ -1,27 +1,42 @@
 import 'package:flutter/material.dart';
 import 'package:ayas_languageland/models/achievement.dart';
 import 'package:ayas_languageland/models/card_progress.dart';
+import 'package:ayas_languageland/logic/repositories/progress_repository.dart';
 import 'package:ayas_languageland/logic/repositories/settings_repository.dart';
 import 'package:ayas_languageland/logic/repositories/profile_repository.dart';
 
+/// AppState ├СтАЪ├Р┬╡├Р┬┐├Р┬╡├СтВм├С┼Т ├Р┬▓├СтА╣├С┬Б├СтАЪ├С╞Т├Р┬┐├Р┬░├Р┬╡├СтАЪ ├Р┬║├Р┬░├Р┬║ ├Р┬д├Р┬Р├Р┬б├Р┬Р├РтАЭ ├Р┬┤├Р┬╗├С┬П ├СтВм├Р┬╡├Р┬┐├Р┬╛├Р┬╖├Р┬╕├СтАЪ├Р┬╛├СтВм├Р┬╕├Р┬╡├Р┬▓.
+/// ├РтАЩ├Р┬╡├С┬Б├С┼Т ├С┬Б├С╞Т├СтА░├Р┬╡├С┬Б├СтАЪ├Р┬▓├С╞Т├С┼╜├СтА░├Р┬╕├Р┬╣ ├Р┬║├Р┬╛├Р┬┤ (├С┬Н├Р┬║├СтВм├Р┬░├Р┬╜├СтА╣, BLoC) ├Р┬┐├СтВм├Р┬╛├Р┬┤├Р┬╛├Р┬╗├Р┬╢├Р┬░├Р┬╡├СтАЪ ├СтВм├Р┬░├Р┬▒├Р┬╛├СтАЪ├Р┬░├СтАЪ├С┼Т ├Р┬▒├Р┬╡├Р┬╖ ├Р┬╕├Р┬╖├Р┬╝├Р┬╡├Р┬╜├Р┬╡├Р┬╜├Р┬╕├Р┬╣!
 class AppState {
   AppState._();
 
+  static ProgressRepository get _progress => ProgressRepository.instance;
   static SettingsRepository get _settings => SettingsRepository.instance;
   static ProfileRepository get _profile => ProfileRepository.instance;
 
-  // === Прогресс (статические переменные) ===
-  static int xp = 0;
-  static int level = 1;
-  static int currentStreak = 0;
-  static Map<String, CardProgress> cards = {};
-  static Set<String> learnedWords = {};
-  static Set<String> unlockedAchievements = {};
-  static int? pendingLevelUp;
-  static Achievement? pendingAchievement;
-  static Set<String> claimedQuests = {};
+  // === ├РтАЬ├РтАв├Р┬в├Р┬в├РтАв├Р┬а├Р┬л / ├Р┬б├РтАв├Р┬в├Р┬в├РтАв├Р┬а├Р┬л (├Р┬┐├СтВм├Р┬╛├Р┬║├С┬Б├Р┬╕ ├Р┬║ ├СтВм├Р┬╡├Р┬┐├Р┬╛├Р┬╖├Р┬╕├СтАЪ├Р┬╛├СтВм├Р┬╕├С┬П├Р┬╝) ===
+  static int get xp => _progress.xp;
+  static set xp(int v) => _progress.xp = v;
 
-  // === Настройки ===
+  static int get level => _progress.level;
+  static int get currentStreak => _progress.currentStreak;
+  static set currentStreak(int v) => _progress.currentStreak = v;
+
+  static Map<String, CardProgress> get cards => _progress.cards;
+  static set cards(Map<String, CardProgress> v) => _progress.cards = v;
+
+  static Set<String> get learnedWords => _progress.learnedWords;
+  static set learnedWords(Set<String> v) => _progress.learnedWords = v;
+
+  static Set<String> get unlockedAchievements => _progress.unlockedAchievements;
+  static set unlockedAchievements(Set<String> v) => _progress.unlockedAchievements = v;
+
+  static int? get pendingLevelUp => _progress.pendingLevelUp;
+  static set pendingLevelUp(int? v) => _progress.pendingLevelUp = v;
+
+  static Achievement? get pendingAchievement => _progress.pendingAchievement;
+  static set pendingAchievement(Achievement? v) => _progress.pendingAchievement = v;
+
   static bool get isDarkMode => _settings.isDarkMode;
   static set isDarkMode(bool v) => _settings.isDarkMode = v;
 
@@ -37,7 +52,6 @@ class AppState {
   static bool get isTTSEnabled => _settings.isTTSEnabled;
   static set isTTSEnabled(bool v) => _settings.isTTSEnabled = v;
 
-  // === Профиль ===
   static String get userName => _profile.userName;
   static set userName(String v) => _profile.userName = v;
 
@@ -46,52 +60,37 @@ class AppState {
 
   static ValueNotifier<bool> get themeNotifier => _settings.themeNotifier;
 
-  // === Методы ===
+  // === ├Р┼У├РтАв├Р┬в├Р┼╛├РтАЭ├Р┬л (├Р┬┐├СтВм├Р┬╛├Р┬║├С┬Б├Р┬╕ ├Р┬║ ├СтВм├Р┬╡├Р┬┐├Р┬╛├Р┬╖├Р┬╕├СтАЪ├Р┬╛├СтВм├Р┬╕├С┬П├Р┬╝) ===
   static Future<void> load() async {
-    await Future.wait([_settings.load(), _profile.load()]);
+    await Future.wait([
+      _progress.load(),
+      _settings.load(),
+      _profile.load(),
+    ]);
   }
 
   static Future<void> save() async {
-    await Future.wait([_settings.save(), _profile.save()]);
+    await Future.wait([
+      _progress.save(),
+      _settings.save(),
+      _profile.save(),
+    ]);
   }
 
-  static void addXP(int amount) {
-    xp += amount;
-    // TODO: добавить логику level up, если xp >= 100
-  }
-
-  static void updateStreak() {
-    currentStreak++;
-  }
-
-  static String cardId(String type, String char) => '$type-$char';
-
-  static void recordAnswer(String cId, bool correct) {
-    // TODO: логика записи ответа (SRS и т.д.)
-  }
+  static void addXP(int amount) => _progress.addXP(amount);
+  static void updateStreak() => _progress.updateStreak();
+  static String cardId(String type, String char) => _progress.cardId(type, char);
+  static void recordAnswer(String cardId, bool correct) => _progress.recordAnswer(cardId, correct);
   
   static void toggleTheme() => _settings.toggleTheme();
   static void setLanguage(String code) => _settings.setLanguage(code);
 
   static Future<void> resetProgress() async {
-    xp = 0;
-    level = 1;
-    currentStreak = 0;
-    cards = {};
-    learnedWords = {};
-    unlockedAchievements = {};
-    claimedQuests = {};
-    pendingLevelUp = null;
-    pendingAchievement = null;
+    await _progress.reset();
   }
 
-  static void claimQuest(String questId, int reward) {
-    claimedQuests.add(questId);
-    addXP(reward);
-  }
-
-  static bool checkDailyReward() => true; // Заглушка
-  static void cheatProgress() {
-    xp += 1000;
-  }
+  static Set<String> get claimedQuests => _progress.claimedQuests;
+  static void claimQuest(String questId, int reward) => _progress.claimQuest(questId, reward);
+  static bool checkDailyReward() => _progress.checkDailyReward();
+  static void cheatProgress() => _progress.cheat();
 }

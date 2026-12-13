@@ -18,7 +18,8 @@ class KanaSelectEvent extends KanaEvent {
 }
 
 class KanaCheckEvent extends KanaEvent {
-  const KanaCheckEvent();
+  final bool isCorrect;
+  const KanaCheckEvent({required this.isCorrect});
 }
 
 class KanaNextEvent extends KanaEvent {
