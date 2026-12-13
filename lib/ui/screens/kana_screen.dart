@@ -171,7 +171,7 @@ class KanaScreen extends StatelessWidget {
                         ),
                         onPressed: state.selectedRomaji != null ? () {
                           AudioService.playSound('tap.mp3');
-                          context.read<KanaBloc>().add(const KanaCheckEvent());
+                          context.read<KanaBloc>().add(KanaCheckEvent(isCorrect: true));
                         } : null,
                         child: Text(AppLoc.t('kana_check'), style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
                       ),
