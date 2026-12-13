@@ -10,7 +10,7 @@ class AppState {
   static SettingsRepository get _settings => SettingsRepository.instance;
   static ProfileRepository get _profile => ProfileRepository.instance;
 
-  // === Прогресс (статические переменные) ===
+  // === Прогресс (простые статические переменные) ===
   static int xp = 0;
   static int level = 1;
   static int currentStreak = 0;
@@ -65,13 +65,8 @@ class AppState {
 
   static String cardId(String type, String char) => '$type-$char';
 
-  /// Записывает ответ с использованием SRS-алгоритма
   static void recordAnswer(String cId, bool correct) {
-    final card = cards.putIfAbsent(
-      cId,
-      () => CardProgress(cardId: cId),
-    );
-
+    final card = cards.putIfAbsent(cId, () => CardProgress(cardId: cId));
     final now = DateTime.now();
 
     if (correct) {
@@ -92,11 +87,8 @@ class AppState {
 
     card.lastReview = now;
     card.nextReview = now.add(Duration(days: card.interval));
-
-    if (correct) addXP(10);
   }
 
-  /// Возвращает карточки, которые нужно повторить сегодня
   static List<CardProgress> getCardsForToday() {
     final now = DateTime.now();
     final today = DateTime(now.year, now.month, now.day);
@@ -107,13 +99,11 @@ class AppState {
         card.nextReview.month,
         card.nextReview.day,
       );
-      return nextReviewDate.isBefore(today) ||
-          nextReviewDate.isAtSameMomentAs(today);
+      return nextReviewDate.isBefore(today) || nextReviewDate.isAtSameMomentAs(today);
     }).toList()
       ..sort((a, b) => a.nextReview.compareTo(b.nextReview));
   }
 
-  /// Возвращает "здоровье" карточки (0-100%)
   static int getCardMastery(String cId) {
     final card = cards[cId];
     if (card == null) return 0;
