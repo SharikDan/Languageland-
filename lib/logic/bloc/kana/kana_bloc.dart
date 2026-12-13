@@ -9,27 +9,31 @@ class KanaBloc extends Bloc<KanaEvent, KanaState> {
   KanaBloc({required ProgressRepository progressRepository})
       : _progressRepository = progressRepository,
         super(KanaInitial()) {
-    on<KanaInitEvent>(_onSubmitAnswer);
+    on<KanaInitEvent>(_onInit);
+    on<KanaSwitchModeEvent>(_onAnswer);
   }
 
-  Future<void> _onSubmitAnswer(
-    KanaInitEvent event,
+  void _onInit(KanaInitEvent event, Emitter<KanaState> emit) {
+    // Логика инициализации
+  }
+
+  Future<void> _onAnswer(
+    KanaSwitchModeEvent event,
     Emitter<KanaState> emit,
   ) async {
     try {
-      // emit(KanaLoading()); // Раскомментируй, если есть такой стейт
+      bool isCorrect = event.isCorrect;
 
-      await _progressRepository.recordAnswer(event.isCorrect);
+      await _progressRepository.recordAnswer(isCorrect);
 
-      if (event.isCorrect) {
+      if (isCorrect) {
         await _progressRepository.addXP(10);
       }
 
       await _progressRepository.saveProgress();
 
-      // emit(KanaSuccess(isCorrect: event.isCorrect)); // Раскомментируй, если есть такой стейт
+      // emit(ТвоеСостояниеУспеха()); // Раскомментируй при необходимости
     } catch (e) {
-      // emit(KanaError(message: e.toString())); // Раскомментируй, если есть такой стейт
       print('Error in KanaBloc: ' + e.toString());
     }
   }

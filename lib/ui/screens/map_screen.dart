@@ -154,7 +154,7 @@ class _MapPathPainter extends CustomPainter {
     if (points.length < 2) return;
     Offset getOffset(Alignment a) => Offset((a.x + 1) / 2 * size.width, (a.y + 1) / 2 * size.height);
     final centers = points.map(getOffset).toList();
-    final paint = Paint()..color = const AppColors.errorPink.withValues(alpha: 0.6)..strokeWidth = 4..style = PaintingStyle.stroke..strokeCap = StrokeCap.round;
+    final paint = Paint()..color = AppColors.errorPink.withOpacity(0.6)..strokeWidth = 4..style = PaintingStyle.stroke..strokeCap = StrokeCap.round;
     for (int i = 0; i < centers.length - 1; i++) {
       final a = centers[i], b = centers[i + 1];
       final mid = Offset((a.dx + b.dx) / 2, (a.dy + b.dy) / 2 - 50);

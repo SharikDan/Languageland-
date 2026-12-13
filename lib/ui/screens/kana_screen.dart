@@ -1,4 +1,5 @@
 ﻿import 'package:flutter/material.dart';
+import '../../logic/repositories/progress_repository_impl.dart';
 import '../../theme/app_colors.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:ayas_languageland/logic/bloc/kana/kana_bloc.dart';
@@ -22,7 +23,7 @@ class KanaScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return BlocProvider(
       key: ValueKey(AppLoc.lang.value), // Ð¡Ð±Ñ€Ð¾Ñ Ð¿Ñ€Ð¸ ÑÐ¼ÐµÐ½Ðµ ÑÐ·Ñ‹ÐºÐ° / Reset on lang change
-      create: (context) => KanaBloc()..add(KanaInitEvent(mode: initialMode)),
+      create: (context) => KanaBloc(progressRepository: ProgressRepositoryImpl())..add(KanaInitEvent(mode: initialMode)),
       child: BlocListener<KanaBloc, KanaState>(
         listener: (context, state) {
           if (state is KanaCorrect) {
