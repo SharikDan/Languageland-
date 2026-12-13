@@ -16,37 +16,45 @@ class KanaBloc extends Bloc<KanaEvent, KanaState> {
   }
 
   void _onInit(KanaInitEvent event, Emitter<KanaState> emit) {
-    // Логика инициализации
+    // Здесь должна быть логика загрузки уровня. 
+    // Если её нет, убедись, что твой UI не показывает бесконечный спиннер для состояния KanaInitial!
+    print('KanaBloc: Инициализация режима ${event.mode}');
+    // emit(KanaLoaded(...)); // Раскомментируй и подставь своё состояние загрузки, если оно есть
   }
 
-  Future<void> _onCheck(
-    KanaCheckEvent event,
-    Emitter<KanaState> emit,
-  ) async {
+  Future<void> _onCheck(KanaCheckEvent event, Emitter<KanaState> emit) async {
     try {
       final bool isCorrect = event.isCorrect;
 
-      // Виброотклик
+      // 1. Виброотклик
       if (isCorrect) {
         HapticFeedback.lightImpact();
       } else {
         HapticFeedback.heavyImpact();
       }
 
-      // Записываем ответ через SRS
-      final cId = 'kana_current'; // Замени на реальный cardId из стейта
-      AppState.recordAnswer(cId, isCorrect);
+      // 2. Запись в SRS (AppState)
+      AppState.recordAnswer('kana_current_card', isCorrect);
 
-      // Записываем через репозиторий (для DI)
+      // 3. Запись через репозиторий (DI)
       await _progressRepository.recordAnswer(isCorrect);
+      
       if (isCorrect) {
         await _progressRepository.addXP(10);
       }
       await _progressRepository.saveProgress();
 
-      // emit(KanaSuccess(isCorrect: isCorrect)); // раскомментируй при необходимости
-    } catch (e) {
-      print('Error in KanaBloc: $e');
+      print('✅ KanaBloc: Ответ обработан успешно. isCorrect=$isCorrect');
+      
+      // ВАЖНО: Если у тебя есть состояние успеха, раскомментируй строку ниже!
+      // Иначе UI никогда не узнает, что проверка завершена, и будет крутить спиннер.
+      // emit(KanaSuccess(isCorrect: isCorrect)); 
+
+    } catch (e, stackTrace) {
+      print('❌ ОШИБКА В KanaBloc: $e');
+      print(stackTrace);
+      // ВАЖНО: Эмитим состояние ошибки, чтобы UI перестал грузиться и показал сообщение!
+      // emit(KanaError(message: 'Произошла ошибка: $e'));
     }
   }
 }

@@ -4,8 +4,9 @@ import 'progress_repository.dart';
 class ProgressRepositoryImpl implements ProgressRepository {
   @override
   Future<void> recordAnswer(bool isCorrect) async {
-    // Вызываем существующий метод AppState
-    AppState.recordAnswer('current_card', isCorrect);
+    // Просто делегируем в AppState, который уже всё посчитал
+    // ID карточки здесь заглушка, в идеале он должен приходить аргументом
+    AppState.recordAnswer('current_kana_card', isCorrect);
   }
 
   @override

@@ -48,11 +48,20 @@ class AppState {
 
   // === Методы ===
   static Future<void> load() async {
-    await Future.wait([_settings.load(), _profile.load()]);
+    try {
+      // Защита от зависания: если репозитории сломаны, мы просто идём дальше с дефолтными значениями
+      await Future.wait([_settings.load(), _profile.load()]);
+    } catch (e) {
+      print('⚠️ AppState.load() warning (using defaults): $e');
+    }
   }
 
   static Future<void> save() async {
-    await Future.wait([_settings.save(), _profile.save()]);
+    try {
+      await Future.wait([_settings.save(), _profile.save()]);
+    } catch (e) {
+      print('⚠️ AppState.save() warning: $e');
+    }
   }
 
   static void addXP(int amount) {
