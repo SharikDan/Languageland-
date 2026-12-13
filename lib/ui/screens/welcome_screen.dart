@@ -1,4 +1,5 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
+import '../../theme/app_colors.dart';
 import 'package:ayas_languageland/widgets/aya_image.dart';
 import 'package:ayas_languageland/ui/screens/main_screen.dart';
 import 'package:ayas_languageland/logic/services/audio_service.dart';
@@ -9,7 +10,7 @@ class WelcomeScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const accentColor = Color(0xFFE91E63);
+    const accentColor = AppColors.errorPink;
 
     return Scaffold(
       body: Container(

@@ -1,4 +1,5 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
+import '../../theme/app_colors.dart';
 import 'package:ayas_languageland/data/grammar_data.dart';
 import 'package:ayas_languageland/models/grammar_phrase.dart';
 import 'package:ayas_languageland/logic/services/app_localizations.dart';
@@ -7,7 +8,7 @@ class GrammarScreen extends StatelessWidget {
   const GrammarScreen({super.key});
   @override
   Widget build(BuildContext context) {
-    const accent = Color(0xFFE91E63);
+    const accent = AppColors.errorPink;
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final bgColor = isDark ? const Color(0xFF0F0F17) : const Color(0xFFFFF5F8);
     final cardColor = isDark ? const Color(0xFF1C1C28) : Colors.white;

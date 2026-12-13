@@ -1,5 +1,6 @@
-import 'dart:async';
+﻿import 'dart:async';
 import 'package:flutter/material.dart';
+import '../../theme/app_colors.dart';
 import 'package:flutter/foundation.dart';
 import 'package:ayas_languageland/logic/services/local_llm_service.dart';
 import 'package:ayas_languageland/logic/services/audio_service.dart';
@@ -104,7 +105,7 @@ class _ChatScreenState extends State<ChatScreen> {
 
   @override
   Widget build(BuildContext context) {
-    const accent = Color(0xFFE91E63);
+    const accent = AppColors.errorPink;
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final bgColor = isDark ? const Color(0xFF0F0F17) : const Color(0xFFFFF5F8);
     final cardColor = isDark ? const Color(0xFF1C1C28) : Colors.white;

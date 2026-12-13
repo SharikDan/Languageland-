@@ -1,4 +1,5 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
+import '../theme/app_colors.dart';
 
 class DailyRewardDialog extends StatelessWidget {
   const DailyRewardDialog({super.key});
@@ -20,7 +21,7 @@ class DailyRewardDialog extends StatelessWidget {
       ),
       actions: [
         Center(child: ElevatedButton(
-          style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFFE91E63), foregroundColor: Colors.white, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(999))),
+          style: ElevatedButton.styleFrom(backgroundColor: const AppColors.errorPink, foregroundColor: Colors.white, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(999))),
           onPressed: () => Navigator.pop(context),
           child: const Text('Забрать!'),
         ))

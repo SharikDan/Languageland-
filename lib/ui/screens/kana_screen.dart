@@ -1,4 +1,5 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
+import '../../theme/app_colors.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:ayas_languageland/logic/bloc/kana/kana_bloc.dart';
 import 'package:ayas_languageland/logic/bloc/kana/kana_event.dart';
@@ -49,7 +50,7 @@ class KanaScreen extends StatelessWidget {
           builder: (context, langCode, child) {
             return BlocBuilder<KanaBloc, KanaState>(
               builder: (context, state) {
-                if (state is KanaInitial) return const Scaffold(backgroundColor: Color(0xFFFFF5F8), body: Center(child: CircularProgressIndicator(color: Color(0xFFE91E63))));
+                if (state is KanaInitial) return const Scaffold(backgroundColor: Color(0xFFFFF5F8), body: Center(child: CircularProgressIndicator(color: AppColors.errorPink)));
                 if (state is KanaPractice) return _buildPractice(context, state);
                 if (state is KanaCorrect) return _buildResult(context, isCorrect: true, char: state.currentChar.char, romaji: state.correctRomaji, correctRomaji: state.correctRomaji);
                 if (state is KanaWrong) return _buildResult(context, isCorrect: false, char: state.currentChar.char, romaji: state.correctRomaji, selected: state.selectedRomaji, correctRomaji: state.correctRomaji);
@@ -64,7 +65,7 @@ class KanaScreen extends StatelessWidget {
   }
 
   Widget _buildPractice(BuildContext context, KanaPractice state) {
-    const accentColor = Color(0xFFE91E63);
+    const accentColor = AppColors.errorPink;
     const bgColor = Color(0xFFFFF5F8);
     const surfaceColor = Colors.white;
     const textColor = Colors.black87;
@@ -208,7 +209,7 @@ class KanaScreen extends StatelessWidget {
   }
 
   Widget _buildResult(BuildContext context, {required bool isCorrect, required String char, required String romaji, String? selected, required String correctRomaji}) {
-    const accentColor = Color(0xFFE91E63);
+    const accentColor = AppColors.errorPink;
     final tip = KanaTips.getSmartTip(char, correctRomaji, selected);
 
     return Scaffold(
@@ -279,7 +280,7 @@ class KanaScreen extends StatelessWidget {
   }
 
   Widget _buildResults(BuildContext context, KanaResults state) {
-    const accentColor = Color(0xFFE91E63);
+    const accentColor = AppColors.errorPink;
     return Scaffold(
       backgroundColor: const Color(0xFFFFF5F8),
       body: Center(

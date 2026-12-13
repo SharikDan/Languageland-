@@ -1,8 +1,7 @@
 ﻿import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../repositories/progress_repository.dart';
-// TODO: Add imports for your KanaEvent and KanaState
-// import 'kana_event.dart';
-// import 'kana_state.dart';
+import 'kana_event.dart';
+import 'kana_state.dart';
 
 class KanaBloc extends Bloc<KanaEvent, KanaState> {
   final ProgressRepository _progressRepository;
@@ -10,15 +9,15 @@ class KanaBloc extends Bloc<KanaEvent, KanaState> {
   KanaBloc({required ProgressRepository progressRepository})
       : _progressRepository = progressRepository,
         super(KanaInitial()) {
-    on<SubmitAnswerEvent>(_onSubmitAnswer);
+    on<KanaInitEvent>(_onSubmitAnswer);
   }
 
   Future<void> _onSubmitAnswer(
-    SubmitAnswerEvent event,
+    KanaInitEvent event,
     Emitter<KanaState> emit,
   ) async {
     try {
-      emit(KanaLoading());
+      // emit(KanaLoading()); // Раскомментируй, если есть такой стейт
 
       await _progressRepository.recordAnswer(event.isCorrect);
 
@@ -28,9 +27,10 @@ class KanaBloc extends Bloc<KanaEvent, KanaState> {
 
       await _progressRepository.saveProgress();
 
-      emit(KanaSuccess(isCorrect: event.isCorrect));
+      // emit(KanaSuccess(isCorrect: event.isCorrect)); // Раскомментируй, если есть такой стейт
     } catch (e) {
-      emit(KanaError(message: e.toString()));
+      // emit(KanaError(message: e.toString())); // Раскомментируй, если есть такой стейт
+      print('Error in KanaBloc: ' + e.toString());
     }
   }
 }

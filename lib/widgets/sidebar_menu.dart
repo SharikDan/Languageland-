@@ -1,4 +1,5 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
+import '../theme/app_colors.dart';
 import 'package:ayas_languageland/logic/services/app_localizations.dart';
 import 'package:ayas_languageland/logic/services/audio_service.dart';
 
@@ -11,7 +12,7 @@ class SidebarMenu extends StatelessWidget {
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final bgColor = isDark ? const Color(0xFF1C1C28) : const Color(0xFFFCE4EC);
-    const accent = Color(0xFFE91E63);
+    const accent = AppColors.errorPink;
 
     // Адаптивная ширина меню (уже на телефоне) / Adaptive width
     final isMobile = MediaQuery.of(context).size.width < 800;

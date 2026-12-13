@@ -1,5 +1,6 @@
-import 'dart:math' as math;
+﻿import 'dart:math' as math;
 import 'package:flutter/material.dart';
+import '../theme/app_colors.dart';
 
 class AyaLoadingWidget extends StatelessWidget {
   final double progress;
@@ -8,7 +9,7 @@ class AyaLoadingWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const accent = Color(0xFFE91E63);
+    const accent = AppColors.errorPink;
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final textColor = isDark ? const Color(0xFFEDEDF2) : const Color(0xFF2C2C2C);
     final subTextColor = isDark ? const Color(0xFFA0A0B0) : Colors.grey.shade600;

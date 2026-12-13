@@ -1,4 +1,5 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
+import '../../theme/app_colors.dart';
 import 'package:ayas_languageland/logic/services/app_state.dart';
 import 'package:ayas_languageland/logic/services/app_localizations.dart';
 import 'package:ayas_languageland/data/achievements_data.dart';
@@ -33,7 +34,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     final isSelected = selectedAvatar == emotion;
                     return GestureDetector(
                       onTap: () { AudioService.playSound('tap.mp3'); setDialogState(() => selectedAvatar = emotion); },
-                      child: Container(padding: const EdgeInsets.all(4), decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: isSelected ? const Color(0xFFE91E63) : Colors.transparent, width: 3)), child: AyaImage(emotion: emotion, size: 60)),
+                      child: Container(padding: const EdgeInsets.all(4), decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: isSelected ? const AppColors.errorPink : Colors.transparent, width: 3)), child: AyaImage(emotion: emotion, size: 60)),
                     );
                   }).toList(),
                 ),
@@ -43,7 +44,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
               Row(
                 children: [
                   Expanded(child: TextButton(onPressed: () => Navigator.pop(ctx), child: Text(AppLoc.t('cancel'), style: const TextStyle(color: Colors.grey)))),
-                  Expanded(child: ElevatedButton(style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFFE91E63), foregroundColor: Colors.white), onPressed: () { AudioService.playSound('tap.mp3'); setState(() { AppState.userName = nameController.text.trim(); AppState.userAvatar = selectedAvatar; AppState.save(); }); Navigator.pop(ctx); }, child: Text(AppLoc.t('save')))),
+                  Expanded(child: ElevatedButton(style: ElevatedButton.styleFrom(backgroundColor: const AppColors.errorPink, foregroundColor: Colors.white), onPressed: () { AudioService.playSound('tap.mp3'); setState(() { AppState.userName = nameController.text.trim(); AppState.userAvatar = selectedAvatar; AppState.save(); }); Navigator.pop(ctx); }, child: Text(AppLoc.t('save')))),
                 ],
               )
             ],
@@ -55,7 +56,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
   @override
   Widget build(BuildContext context) {
-    const accent = Color(0xFFE91E63);
+    const accent = AppColors.errorPink;
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final bgColor = isDark ? const Color(0xFF0F0F17) : const Color(0xFFFFF5F8);
     final cardColor = isDark ? const Color(0xFF1C1C28) : Colors.white;
@@ -163,7 +164,7 @@ class _AchievementCard extends StatelessWidget {
   const _AchievementCard({required this.title, required this.description, required this.isUnlocked});
   @override
   Widget build(BuildContext context) {
-    const accent = Color(0xFFE91E63);
+    const accent = AppColors.errorPink;
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final cardColor = isDark ? const Color(0xFF1C1C28) : Colors.white;
     final textColor = isDark ? const Color(0xFFEDEDF2) : const Color(0xFF2C2C2C);
