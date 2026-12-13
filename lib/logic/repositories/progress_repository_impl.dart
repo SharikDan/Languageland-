@@ -1,26 +1,20 @@
-﻿// IMPORTANT: Check the path to AppState!
-import '../../logic/services/app_state.dart'; // <-- Auto-detected path
+﻿import 'package:ayas_languageland/logic/services/app_state.dart';
 import 'progress_repository.dart';
 
 class ProgressRepositoryImpl implements ProgressRepository {
   @override
   Future<void> recordAnswer(bool isCorrect) async {
-    // TODO: Раскомментируй и проверь имя метода в твоём AppState
-    // AppState.recordAnswer(isCorrect);
-    print('Record answer: ' + isCorrect.toString());
+    // Вызываем существующий метод AppState
+    AppState.recordAnswer('current_card', isCorrect);
   }
 
   @override
   Future<void> addXP(int amount) async {
-    // TODO: Раскомментируй и проверь имя метода в твоём AppState
-    // AppState.addXP(amount);
-    print('Add XP: ' + amount.toString());
+    AppState.addXP(amount);
   }
 
   @override
   Future<void> saveProgress() async {
-    // TODO: Раскомментируй и проверь имя метода в твоём AppState
-    // AppState.save();
-    print('Progress saved');
+    await AppState.save();
   }
 }
