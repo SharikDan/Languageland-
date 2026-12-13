@@ -9,7 +9,7 @@ class LevelUpDialog extends StatelessWidget {
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
       title: const Text('🎉 Level Up!', textAlign: TextAlign.center, style: TextStyle(fontWeight: FontWeight.bold)),
       content: Column(mainAxisSize: MainAxisSize.min, children: [const Icon(Icons.star, color: Colors.amber, size: 64), const SizedBox(height: 16), Text('You reached level $level!', style: const TextStyle(fontSize: 20))]),
-      actions: [Center(child: ElevatedButton(style: ElevatedButton.styleFrom(backgroundColor: const AppColors.errorPink, foregroundColor: Colors.white, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(999))), onPressed: () => Navigator.pop(context), child: const Text('Awesome!')))],
+      actions: [Center(child: ElevatedButton(style: ElevatedButton.styleFrom(backgroundColor: AppColors.errorPink, foregroundColor: Colors.white, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(999))), onPressed: () => Navigator.pop(context), child: const Text('Awesome!')))],
     );
   }
 }

@@ -21,7 +21,7 @@ class DailyRewardDialog extends StatelessWidget {
       ),
       actions: [
         Center(child: ElevatedButton(
-          style: ElevatedButton.styleFrom(backgroundColor: const AppColors.errorPink, foregroundColor: Colors.white, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(999))),
+          style: ElevatedButton.styleFrom(backgroundColor: AppColors.errorPink, foregroundColor: Colors.white, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(999))),
           onPressed: () => Navigator.pop(context),
           child: const Text('Забрать!'),
         ))

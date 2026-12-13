@@ -34,7 +34,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     final isSelected = selectedAvatar == emotion;
                     return GestureDetector(
                       onTap: () { AudioService.playSound('tap.mp3'); setDialogState(() => selectedAvatar = emotion); },
-                      child: Container(padding: const EdgeInsets.all(4), decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: isSelected ? const AppColors.errorPink : Colors.transparent, width: 3)), child: AyaImage(emotion: emotion, size: 60)),
+                      child: Container(padding: const EdgeInsets.all(4), decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: isSelected ? AppColors.errorPink : Colors.transparent, width: 3)), child: AyaImage(emotion: emotion, size: 60)),
                     );
                   }).toList(),
                 ),
@@ -44,7 +44,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
               Row(
                 children: [
                   Expanded(child: TextButton(onPressed: () => Navigator.pop(ctx), child: Text(AppLoc.t('cancel'), style: const TextStyle(color: Colors.grey)))),
-                  Expanded(child: ElevatedButton(style: ElevatedButton.styleFrom(backgroundColor: const AppColors.errorPink, foregroundColor: Colors.white), onPressed: () { AudioService.playSound('tap.mp3'); setState(() { AppState.userName = nameController.text.trim(); AppState.userAvatar = selectedAvatar; AppState.save(); }); Navigator.pop(ctx); }, child: Text(AppLoc.t('save')))),
+                  Expanded(child: ElevatedButton(style: ElevatedButton.styleFrom(backgroundColor: AppColors.errorPink, foregroundColor: Colors.white), onPressed: () { AudioService.playSound('tap.mp3'); setState(() { AppState.userName = nameController.text.trim(); AppState.userAvatar = selectedAvatar; AppState.save(); }); Navigator.pop(ctx); }, child: Text(AppLoc.t('save')))),
                 ],
               )
             ],
