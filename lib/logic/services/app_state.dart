@@ -10,7 +10,7 @@ class AppState {
   static SettingsRepository get _settings => SettingsRepository.instance;
   static ProfileRepository get _profile => ProfileRepository.instance;
 
-  // Простые статические переменные для прогресса
+  // === Прогресс (простые статические переменные, без делегирования в сломанный репозиторий) ===
   static int xp = 0;
   static int level = 1;
   static int currentStreak = 0;
@@ -21,6 +21,7 @@ class AppState {
   static Achievement? pendingAchievement;
   static Set<String> claimedQuests = {};
 
+  // === Настройки (делегируем в SettingsRepository) ===
   static bool get isDarkMode => _settings.isDarkMode;
   static set isDarkMode(bool v) => _settings.isDarkMode = v;
 
@@ -36,6 +37,7 @@ class AppState {
   static bool get isTTSEnabled => _settings.isTTSEnabled;
   static set isTTSEnabled(bool v) => _settings.isTTSEnabled = v;
 
+  // === Профиль (делегируем в ProfileRepository) ===
   static String get userName => _profile.userName;
   static set userName(String v) => _profile.userName = v;
 
@@ -44,12 +46,19 @@ class AppState {
 
   static ValueNotifier<bool> get themeNotifier => _settings.themeNotifier;
 
+  // === Методы ===
   static Future<void> load() async {
-    await Future.wait([_settings.load(), _profile.load()]);
+    await Future.wait([
+      _settings.load(),
+      _profile.load(),
+    ]);
   }
 
   static Future<void> save() async {
-    await Future.wait([_settings.save(), _profile.save()]);
+    await Future.wait([
+      _settings.save(),
+      _profile.save(),
+    ]);
   }
 
   static void addXP(int amount) {
@@ -63,7 +72,7 @@ class AppState {
   static String cardId(String type, String char) => '$type-$char';
 
   static void recordAnswer(String cId, bool correct) {
-    // Логика записи ответа
+    // Здесь будет логика SRS (интервального повторения)
   }
   
   static void toggleTheme() => _settings.toggleTheme();
@@ -86,7 +95,8 @@ class AppState {
     addXP(reward);
   }
 
-  static bool checkDailyReward() => true;
+  static bool checkDailyReward() => true; // Заглушка
+  
   static void cheatProgress() {
     xp += 1000;
   }
