@@ -1,90 +1,44 @@
-// Модель для SRS-прогресса карточки (Spaced Repetition System)
 class CardProgress {
   final String cardId;
-  int box;
-  int nextReviewMs;
-  int lapses;
-  int correctStreak;
+  int repetitions;
+  int interval; // в днях
+  double easeFactor;
+  DateTime lastReview;
+  DateTime nextReview;
 
   CardProgress({
     required this.cardId,
-    this.box = 1,
-    this.nextReviewMs = 0,
-    this.lapses = 0,
-    this.correctStreak = 0,
-  });
+    this.repetitions = 0,
+    this.interval = 0,
+    this.easeFactor = 2.5,
+    DateTime? lastReview,
+    DateTime? nextReview,
+  })  : lastReview = lastReview ?? DateTime.now(),
+        nextReview = nextReview ?? DateTime.now();
 
-  // Интервалы повторения для каждой коробки
-  static const _intervals = [
-    Duration(days: 1),
-    Duration(days: 3),
-    Duration(days: 7),
-    Duration(days: 14),
-    Duration(days: 30),
-  ];
-
-  void recordCorrect() {
-    correctStreak++;
-    if (box < 5) {
-      box++;
-    }
-    final interval = _intervals[box.clamp(1, 5).toInt() - 1];
-    nextReviewMs = DateTime.now()
-        .add(interval)
-        .millisecondsSinceEpoch;
-  }
-
-  void recordIncorrect() {
-    lapses++;
-    correctStreak = 0;
-    box = 1;
-    nextReviewMs = DateTime.now()
-        .add(_intervals[0])
-        .millisecondsSinceEpoch;
-  }
-
-  bool get isDue {
-    return DateTime.now().millisecondsSinceEpoch >= nextReviewMs;
+  factory CardProgress.fromJson(Map<String, dynamic> json) {
+    return CardProgress(
+      cardId: json['cardId'] as String,
+      repetitions: json['repetitions'] as int? ?? 0,
+      interval: json['interval'] as int? ?? 0,
+      easeFactor: (json['easeFactor'] as num?)?.toDouble() ?? 2.5,
+      lastReview: json['lastReview'] != null
+          ? DateTime.parse(json['lastReview'] as String)
+          : DateTime.now(),
+      nextReview: json['nextReview'] != null
+          ? DateTime.parse(json['nextReview'] as String)
+          : DateTime.now(),
+    );
   }
 
   Map<String, dynamic> toJson() {
     return {
       'cardId': cardId,
-      'box': box,
-      'nextReviewMs': nextReviewMs,
-      'lapses': lapses,
-      'correctStreak': correctStreak,
+      'repetitions': repetitions,
+      'interval': interval,
+      'easeFactor': easeFactor,
+      'lastReview': lastReview.toIso8601String(),
+      'nextReview': nextReview.toIso8601String(),
     };
-  }
-
-  factory CardProgress.fromJson(Map<String, dynamic> json) {
-    return CardProgress(
-      cardId: json['cardId'] as String,
-      box: (json['box'] as num).toInt(),
-      nextReviewMs: (json['nextReviewMs'] as num).toInt(),
-      lapses: (json['lapses'] as num).toInt(),
-      correctStreak: (json['correctStreak'] as num).toInt(),
-    );
-  }
-
-  @override
-  String toString() {
-    return 'CardProgress(cardId: $cardId, box: $box, streak: $correctStreak)';
-  }
-
-  @override
-  bool operator ==(Object other) {
-    if (identical(this, other)) {
-      return true;
-    }
-    if (other is! CardProgress) {
-      return false;
-    }
-    return cardId == other.cardId;
-  }
-
-  @override
-  int get hashCode {
-    return cardId.hashCode;
   }
 }

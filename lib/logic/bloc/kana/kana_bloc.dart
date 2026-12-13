@@ -1,4 +1,6 @@
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:ayas_languageland/logic/services/app_state.dart';
 import '../../repositories/progress_repository.dart';
 import 'kana_event.dart';
 import 'kana_state.dart';
@@ -8,29 +10,41 @@ class KanaBloc extends Bloc<KanaEvent, KanaState> {
 
   KanaBloc({required ProgressRepository progressRepository})
       : _progressRepository = progressRepository,
-        super(KanaInitial()) { // Убедись, что KanaInitial() существует в kana_state.dart
+        super(KanaInitial()) {
     on<KanaInitEvent>(_onInit);
     on<KanaCheckEvent>(_onCheck);
   }
 
   void _onInit(KanaInitEvent event, Emitter<KanaState> emit) {
-    // Твоя логика инициализации
+    // Логика инициализации
   }
 
-  Future<void> _onCheck(KanaCheckEvent event, Emitter<KanaState> emit) async {
+  Future<void> _onCheck(
+    KanaCheckEvent event,
+    Emitter<KanaState> emit,
+  ) async {
     try {
-      // 1. Записываем ответ
-      await _progressRepository.recordAnswer(event.isCorrect);
-      
-      // 2. Начисляем XP, если ответ верный
-      if (event.isCorrect) {
+      final bool isCorrect = event.isCorrect;
+
+      // Виброотклик
+      if (isCorrect) {
+        HapticFeedback.lightImpact();
+      } else {
+        HapticFeedback.heavyImpact();
+      }
+
+      // Записываем ответ через SRS
+      final cId = 'kana_current'; // Замени на реальный cardId из стейта
+      AppState.recordAnswer(cId, isCorrect);
+
+      // Записываем через репозиторий (для DI)
+      await _progressRepository.recordAnswer(isCorrect);
+      if (isCorrect) {
         await _progressRepository.addXP(10);
       }
-      
-      // 3. Сохраняем прогресс
       await _progressRepository.saveProgress();
 
-      // emit(ТвоеСостояниеУспеха()); // Раскомментируй и подставь свой стейт, если нужно
+      // emit(KanaSuccess(isCorrect: isCorrect)); // раскомментируй при необходимости
     } catch (e) {
       print('Error in KanaBloc: $e');
     }

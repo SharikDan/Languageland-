@@ -10,7 +10,7 @@ class AppState {
   static SettingsRepository get _settings => SettingsRepository.instance;
   static ProfileRepository get _profile => ProfileRepository.instance;
 
-  // === Прогресс (простые статические переменные, без делегирования в сломанный репозиторий) ===
+  // === Прогресс (статические переменные) ===
   static int xp = 0;
   static int level = 1;
   static int currentStreak = 0;
@@ -21,7 +21,7 @@ class AppState {
   static Achievement? pendingAchievement;
   static Set<String> claimedQuests = {};
 
-  // === Настройки (делегируем в SettingsRepository) ===
+  // === Настройки ===
   static bool get isDarkMode => _settings.isDarkMode;
   static set isDarkMode(bool v) => _settings.isDarkMode = v;
 
@@ -37,7 +37,7 @@ class AppState {
   static bool get isTTSEnabled => _settings.isTTSEnabled;
   static set isTTSEnabled(bool v) => _settings.isTTSEnabled = v;
 
-  // === Профиль (делегируем в ProfileRepository) ===
+  // === Профиль ===
   static String get userName => _profile.userName;
   static set userName(String v) => _profile.userName = v;
 
@@ -48,17 +48,11 @@ class AppState {
 
   // === Методы ===
   static Future<void> load() async {
-    await Future.wait([
-      _settings.load(),
-      _profile.load(),
-    ]);
+    await Future.wait([_settings.load(), _profile.load()]);
   }
 
   static Future<void> save() async {
-    await Future.wait([
-      _settings.save(),
-      _profile.save(),
-    ]);
+    await Future.wait([_settings.save(), _profile.save()]);
   }
 
   static void addXP(int amount) {
@@ -71,10 +65,68 @@ class AppState {
 
   static String cardId(String type, String char) => '$type-$char';
 
+  /// Записывает ответ с использованием SRS-алгоритма
   static void recordAnswer(String cId, bool correct) {
-    // Здесь будет логика SRS (интервального повторения)
+    final card = cards.putIfAbsent(
+      cId,
+      () => CardProgress(cardId: cId),
+    );
+
+    final now = DateTime.now();
+
+    if (correct) {
+      card.easeFactor = (card.easeFactor + 0.1).clamp(1.3, 2.5);
+      if (card.interval == 0) {
+        card.interval = 1;
+      } else if (card.interval == 1) {
+        card.interval = 3;
+      } else {
+        card.interval = (card.interval * card.easeFactor).round();
+      }
+      card.repetitions++;
+    } else {
+      card.easeFactor = (card.easeFactor - 0.2).clamp(1.3, 2.5);
+      card.interval = 1;
+      card.repetitions = 0;
+    }
+
+    card.lastReview = now;
+    card.nextReview = now.add(Duration(days: card.interval));
+
+    if (correct) addXP(10);
   }
-  
+
+  /// Возвращает карточки, которые нужно повторить сегодня
+  static List<CardProgress> getCardsForToday() {
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+
+    return cards.values.where((card) {
+      final nextReviewDate = DateTime(
+        card.nextReview.year,
+        card.nextReview.month,
+        card.nextReview.day,
+      );
+      return nextReviewDate.isBefore(today) ||
+          nextReviewDate.isAtSameMomentAs(today);
+    }).toList()
+      ..sort((a, b) => a.nextReview.compareTo(b.nextReview));
+  }
+
+  /// Возвращает "здоровье" карточки (0-100%)
+  static int getCardMastery(String cId) {
+    final card = cards[cId];
+    if (card == null) return 0;
+    if (card.repetitions == 0) return 0;
+
+    final baseMastery = (card.repetitions * 10).clamp(0, 70);
+    final easeBonus = ((card.easeFactor - 1.3) * 30).clamp(0, 30);
+    final daysOverdue = DateTime.now().difference(card.nextReview).inDays;
+    final overduePenalty = (daysOverdue * 5).clamp(0, 20);
+
+    return (baseMastery + easeBonus - overduePenalty).clamp(0, 100).toInt();
+  }
+
   static void toggleTheme() => _settings.toggleTheme();
   static void setLanguage(String code) => _settings.setLanguage(code);
 
@@ -95,8 +147,8 @@ class AppState {
     addXP(reward);
   }
 
-  static bool checkDailyReward() => true; // Заглушка
-  
+  static bool checkDailyReward() => true;
+
   static void cheatProgress() {
     xp += 1000;
   }
