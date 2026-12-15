@@ -1,71 +1,122 @@
 import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:ayas_languageland/models/achievement.dart';
 import 'package:ayas_languageland/models/card_progress.dart';
-import 'package:ayas_languageland/logic/repositories/settings_repository.dart';
-import 'package:ayas_languageland/logic/repositories/profile_repository.dart';
+import 'dart:convert';
 
 class AppState {
   AppState._();
 
-  static SettingsRepository get _settings => SettingsRepository.instance;
-  static ProfileRepository get _profile => ProfileRepository.instance;
+  static const String _keyXp = 'xp';
+  static const String _keyLevel = 'level';
+  static const String _keyStreak = 'currentStreak';
+  static const String _keyCards = 'cards';
+  static const String _keyLearnedWords = 'learnedWords';
+  static const String _keyAchievements = 'unlockedAchievements';
+  static const String _keyClaimedQuests = 'claimedQuests';
+  static const String _keyFirstLaunch = 'firstLaunchDone';
 
-  // === Прогресс (простые статические переменные) ===
   static int xp = 0;
   static int level = 1;
   static int currentStreak = 0;
   static Map<String, CardProgress> cards = {};
   static Set<String> learnedWords = {};
   static Set<String> unlockedAchievements = {};
+  static Set<String> claimedQuests = {};
   static int? pendingLevelUp;
   static Achievement? pendingAchievement;
-  static Set<String> claimedQuests = {};
 
-  // === Настройки ===
-  static bool get isDarkMode => _settings.isDarkMode;
-  static set isDarkMode(bool v) => _settings.isDarkMode = v;
+  static bool isDarkMode = true;
+  static String languageCode = 'ru';
+  static bool isSoundEnabled = true;
+  static bool isMusicEnabled = true;
+  static bool isTTSEnabled = true;
+  static String userName = '';
+  static String userAvatar = '';
 
-  static String get languageCode => _settings.languageCode;
-  static set languageCode(String v) => _settings.languageCode = v;
+  static final ValueNotifier<bool> themeNotifier = ValueNotifier<bool>(true);
 
-  static bool get isSoundEnabled => _settings.isSoundEnabled;
-  static set isSoundEnabled(bool v) => _settings.isSoundEnabled = v;
-
-  static bool get isMusicEnabled => _settings.isMusicEnabled;
-  static set isMusicEnabled(bool v) => _settings.isMusicEnabled = v;
-
-  static bool get isTTSEnabled => _settings.isTTSEnabled;
-  static set isTTSEnabled(bool v) => _settings.isTTSEnabled = v;
-
-  // === Профиль ===
-  static String get userName => _profile.userName;
-  static set userName(String v) => _profile.userName = v;
-
-  static String get userAvatar => _profile.userAvatar;
-  static set userAvatar(String v) => _profile.userAvatar = v;
-
-  static ValueNotifier<bool> get themeNotifier => _settings.themeNotifier;
-
-  // === Методы ===
   static Future<void> load() async {
     try {
-      // Защита от зависания: если репозитории сломаны, мы просто идём дальше с дефолтными значениями
-      await Future.wait([_settings.load(), _profile.load()]);
+      final prefs = await SharedPreferences.getInstance();
+      xp = prefs.getInt(_keyXp) ?? 0;
+      level = prefs.getInt(_keyLevel) ?? 1;
+      currentStreak = prefs.getInt(_keyStreak) ?? 0;
+
+      final cardsJson = prefs.getString(_keyCards);
+      if (cardsJson != null) {
+        final Map<String, dynamic> decoded = jsonDecode(cardsJson);
+        cards = decoded.map((k, v) => MapEntry(k, CardProgress.fromJson(v)));
+      }
+
+      final lw = prefs.getStringList(_keyLearnedWords);
+      if (lw != null) learnedWords = lw.toSet();
+
+      final ua = prefs.getStringList(_keyAchievements);
+      if (ua != null) unlockedAchievements = ua.toSet();
+
+      final cq = prefs.getStringList(_keyClaimedQuests);
+      if (cq != null) claimedQuests = cq.toSet();
+
+      isDarkMode = prefs.getBool('isDarkMode') ?? true;
+      languageCode = prefs.getString('languageCode') ?? 'ru';
+      isSoundEnabled = prefs.getBool('isSoundEnabled') ?? true;
+      isMusicEnabled = prefs.getBool('isMusicEnabled') ?? true;
+      isTTSEnabled = prefs.getBool('isTTSEnabled') ?? true;
+      userName = prefs.getString('userName') ?? '';
+      userAvatar = prefs.getString('userAvatar') ?? '';
+      themeNotifier.value = isDarkMode;
+
+      print('AppState loaded: xp=$xp, level=$level, cards=${cards.length}');
     } catch (e) {
-      print('⚠️ AppState.load() warning (using defaults): $e');
+      print('AppState.load error: $e');
     }
   }
 
   static Future<void> save() async {
     try {
-      await Future.wait([_settings.save(), _profile.save()]);
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setInt(_keyXp, xp);
+      await prefs.setInt(_keyLevel, level);
+      await prefs.setInt(_keyStreak, currentStreak);
+
+      final cardsJson = jsonEncode(cards.map((k, v) => MapEntry(k, v.toJson())));
+      await prefs.setString(_keyCards, cardsJson);
+
+      await prefs.setStringList(_keyLearnedWords, learnedWords.toList());
+      await prefs.setStringList(_keyAchievements, unlockedAchievements.toList());
+      await prefs.setStringList(_keyClaimedQuests, claimedQuests.toList());
+
+      await prefs.setBool('isDarkMode', isDarkMode);
+      await prefs.setString('languageCode', languageCode);
+      await prefs.setBool('isSoundEnabled', isSoundEnabled);
+      await prefs.setBool('isMusicEnabled', isMusicEnabled);
+      await prefs.setBool('isTTSEnabled', isTTSEnabled);
+      await prefs.setString('userName', userName);
+      await prefs.setString('userAvatar', userAvatar);
+
+      print('AppState saved: xp=$xp, level=$level');
     } catch (e) {
-      print('⚠️ AppState.save() warning: $e');
+      print('AppState.save error: $e');
+    }
+  }
+
+  static Future<void> ensureFirstLaunchSaved() async {
+    final prefs = await SharedPreferences.getInstance();
+    final done = prefs.getBool(_keyFirstLaunch) ?? false;
+    if (!done) {
+      await save();
+      await prefs.setBool(_keyFirstLaunch, true);
+      print('First launch saved');
     }
   }
 
   static void addXP(int amount) {
     xp += amount;
+    if (xp >= level * 100) {
+      level++;
+      pendingLevelUp = level;
+    }
   }
 
   static void updateStreak() {
@@ -88,6 +139,7 @@ class AppState {
         card.interval = (card.interval * card.easeFactor).round();
       }
       card.repetitions++;
+      addXP(10);
     } else {
       card.easeFactor = (card.easeFactor - 0.2).clamp(1.3, 2.5);
       card.interval = 1;
@@ -101,14 +153,14 @@ class AppState {
   static List<CardProgress> getCardsForToday() {
     final now = DateTime.now();
     final today = DateTime(now.year, now.month, now.day);
-
     return cards.values.where((card) {
       final nextReviewDate = DateTime(
         card.nextReview.year,
         card.nextReview.month,
         card.nextReview.day,
       );
-      return nextReviewDate.isBefore(today) || nextReviewDate.isAtSameMomentAs(today);
+      return nextReviewDate.isBefore(today) ||
+          nextReviewDate.isAtSameMomentAs(today);
     }).toList()
       ..sort((a, b) => a.nextReview.compareTo(b.nextReview));
   }
@@ -117,17 +169,21 @@ class AppState {
     final card = cards[cId];
     if (card == null) return 0;
     if (card.repetitions == 0) return 0;
-
     final baseMastery = (card.repetitions * 10).clamp(0, 70);
     final easeBonus = ((card.easeFactor - 1.3) * 30).clamp(0, 30);
     final daysOverdue = DateTime.now().difference(card.nextReview).inDays;
     final overduePenalty = (daysOverdue * 5).clamp(0, 20);
-
     return (baseMastery + easeBonus - overduePenalty).clamp(0, 100).toInt();
   }
 
-  static void toggleTheme() => _settings.toggleTheme();
-  static void setLanguage(String code) => _settings.setLanguage(code);
+  static void toggleTheme() {
+    isDarkMode = !isDarkMode;
+    themeNotifier.value = isDarkMode;
+  }
+
+  static void setLanguage(String code) {
+    languageCode = code;
+  }
 
   static Future<void> resetProgress() async {
     xp = 0;
@@ -139,6 +195,7 @@ class AppState {
     claimedQuests = {};
     pendingLevelUp = null;
     pendingAchievement = null;
+    await save();
   }
 
   static void claimQuest(String questId, int reward) {
