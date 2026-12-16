@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:ayas_languageland/logic/services/app_state.dart';
@@ -18,16 +19,23 @@ void main() async {
 
   await SystemChrome.setEnabledSystemUIMode(SystemUiMode.immersiveSticky);
 
-  try {
-    await AppState.load();
-    await AudioService.init();
-    await TtsService.instance.init();
-    await NotificationService.instance.init();
-  } catch (e) {
-    debugPrint('Init error: $e');
-  }
+  // Инициализируем сервисы с таймаутами, чтобы ни один не смог заблокировать запуск
+  await _safeInit(() => AppState.load(), 'AppState');
+  await _safeInit(() => AudioService.init(), 'AudioService');
+  await _safeInit(() => TtsService.instance.init(), 'TtsService');
+  await _safeInit(() => NotificationService.instance.init(), 'NotificationService');
 
   runApp(const MyApp());
+}
+
+/// Безопасная инициализация с таймаутом (5 секунд)
+Future<void> _safeInit(Future<void> Function() init, String name) async {
+  try {
+    await init().timeout(const Duration(seconds: 5));
+    debugPrint('✓ $name инициализирован');
+  } catch (e) {
+    debugPrint('⚠️ Ошибка инициализации $name: $e');
+  }
 }
 
 class MyApp extends StatelessWidget {
