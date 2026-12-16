@@ -1,6 +1,4 @@
 ﻿import 'package:flutter/material.dart';
-import '../../logic/repositories/progress_repository_impl.dart';
-import '../../theme/app_colors.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:ayas_languageland/logic/bloc/kana/kana_bloc.dart';
 import 'package:ayas_languageland/logic/bloc/kana/kana_event.dart';
@@ -14,7 +12,6 @@ import 'package:ayas_languageland/logic/services/notification_service.dart';
 import 'package:ayas_languageland/logic/services/audio_service.dart';
 import 'package:ayas_languageland/data/kana_tips.dart';
 
-// Ð­ÐºÑ€Ð°Ð½ Ð¸Ð·ÑƒÑ‡ÐµÐ½Ð¸Ñ ÐšÐ°Ð½Ñ‹ / Kana learning screen
 class KanaScreen extends StatelessWidget {
   final String initialMode;
   const KanaScreen({Key? key, this.initialMode = 'hiragana'}) : super(key: key);
@@ -22,8 +19,8 @@ class KanaScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
-      key: ValueKey(AppLoc.lang.value), // Ð¡Ð±Ñ€Ð¾Ñ Ð¿Ñ€Ð¸ ÑÐ¼ÐµÐ½Ðµ ÑÐ·Ñ‹ÐºÐ° / Reset on lang change
-      create: (context) => KanaBloc(progressRepository: ProgressRepositoryImpl())..add(KanaInitEvent(mode: initialMode)),
+      key: ValueKey(AppLoc.lang.value),
+      create: (context) => KanaBloc()..add(KanaInitEvent(mode: initialMode)),
       child: BlocListener<KanaBloc, KanaState>(
         listener: (context, state) {
           if (state is KanaCorrect) {
@@ -51,10 +48,28 @@ class KanaScreen extends StatelessWidget {
           builder: (context, langCode, child) {
             return BlocBuilder<KanaBloc, KanaState>(
               builder: (context, state) {
-                if (state is KanaInitial) return const Scaffold(backgroundColor: Color(0xFFFFF5F8), body: Center(child: CircularProgressIndicator(color: AppColors.errorPink)));
+                if (state is KanaInitial) {
+                  return const Scaffold(
+                    backgroundColor: Color(0xFFFFF5F8),
+                    body: Center(child: CircularProgressIndicator(color: Color(0xFFE91E63))),
+                  );
+                }
                 if (state is KanaPractice) return _buildPractice(context, state);
-                if (state is KanaCorrect) return _buildResult(context, isCorrect: true, char: state.currentChar.char, romaji: state.correctRomaji, correctRomaji: state.correctRomaji);
-                if (state is KanaWrong) return _buildResult(context, isCorrect: false, char: state.currentChar.char, romaji: state.correctRomaji, selected: state.selectedRomaji, correctRomaji: state.correctRomaji);
+                if (state is KanaCorrect) {
+                  return _buildResult(context,
+                      isCorrect: true,
+                      char: state.currentChar.char,
+                      romaji: state.correctRomaji,
+                      correctRomaji: state.correctRomaji);
+                }
+                if (state is KanaWrong) {
+                  return _buildResult(context,
+                      isCorrect: false,
+                      char: state.currentChar.char,
+                      romaji: state.correctRomaji,
+                      selected: state.selectedRomaji,
+                      correctRomaji: state.correctRomaji);
+                }
                 if (state is KanaResults) return _buildResults(context, state);
                 return const Scaffold(body: Center(child: Text('Unknown state')));
               },
@@ -66,7 +81,7 @@ class KanaScreen extends StatelessWidget {
   }
 
   Widget _buildPractice(BuildContext context, KanaPractice state) {
-    const accentColor = AppColors.errorPink;
+    const accentColor = Color(0xFFE91E63);
     const bgColor = Color(0xFFFFF5F8);
     const surfaceColor = Colors.white;
     const textColor = Colors.black87;
@@ -111,9 +126,23 @@ class KanaScreen extends StatelessWidget {
                               context: context,
                               builder: (ctx) => AlertDialog(
                                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-                                title: const Row(children: [Icon(Icons.smart_toy, color: accentColor), SizedBox(width: 8), Text('ÐÑ Ð¿Ð¾Ð´ÑÐºÐ°Ð·Ñ‹Ð²Ð°ÐµÑ‚')]),
+                                title: Row(
+                                  children: [
+                                    const Icon(Icons.smart_toy, color: accentColor),
+                                    const SizedBox(width: 8),
+                                    Text(AppLoc.lang.value == 'en' ? 'Aya suggests' : '\u0410\u044f \u043f\u043e\u0434\u0441\u043a\u0430\u0437\u044b\u0432\u0430\u0435\u0442'),
+                                  ],
+                                ),
                                 content: Text(hint, style: const TextStyle(fontSize: 16)),
-                                actions: [TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('ÐŸÐ¾Ð½ÑÑ‚Ð½Ð¾', style: TextStyle(color: accentColor, fontWeight: FontWeight.bold)))],
+                                actions: [
+                                  TextButton(
+                                    onPressed: () => Navigator.pop(ctx),
+                                    child: Text(
+                                      AppLoc.lang.value == 'en' ? 'Got it' : '\u041f\u043e\u043d\u044f\u0442\u043d\u043e',
+                                      style: const TextStyle(color: accentColor, fontWeight: FontWeight.bold),
+                                    ),
+                                  )
+                                ],
                               ),
                             );
                           },
@@ -137,7 +166,10 @@ class KanaScreen extends StatelessWidget {
                     const SizedBox(height: 24),
                     Expanded(
                       child: GridView.count(
-                        crossAxisCount: 2, mainAxisSpacing: 12, crossAxisSpacing: 12, childAspectRatio: 1.5,
+                        crossAxisCount: 2,
+                        mainAxisSpacing: 12,
+                        crossAxisSpacing: 12,
+                        childAspectRatio: 1.5,
                         children: state.options.map((option) {
                           final isSelected = state.selectedRomaji == option;
                           return GestureDetector(
@@ -162,17 +194,20 @@ class KanaScreen extends StatelessWidget {
                     ),
                     const SizedBox(height: 16),
                     SizedBox(
-                      width: double.infinity, height: 56,
+                      width: double.infinity,
+                      height: 56,
                       child: ElevatedButton(
                         style: ElevatedButton.styleFrom(
                           backgroundColor: state.selectedRomaji != null ? accentColor : Colors.grey.shade300,
                           foregroundColor: Colors.white,
                           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
                         ),
-                        onPressed: state.selectedRomaji != null ? () {
-                          AudioService.playSound('tap.mp3');
-                          context.read<KanaBloc>().add(KanaCheckEvent(isCorrect: true));
-                        } : null,
+                        onPressed: state.selectedRomaji != null
+                            ? () {
+                                AudioService.playSound('tap.mp3');
+                                context.read<KanaBloc>().add(const KanaCheckEvent());
+                              }
+                            : null,
                         child: Text(AppLoc.t('kana_check'), style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
                       ),
                     ),
@@ -210,7 +245,7 @@ class KanaScreen extends StatelessWidget {
   }
 
   Widget _buildResult(BuildContext context, {required bool isCorrect, required String char, required String romaji, String? selected, required String correctRomaji}) {
-    const accentColor = AppColors.errorPink;
+    const accentColor = Color(0xFFE91E63);
     final tip = KanaTips.getSmartTip(char, correctRomaji, selected);
 
     return Scaffold(
@@ -237,7 +272,8 @@ class KanaScreen extends StatelessWidget {
                 Container(
                   padding: const EdgeInsets.all(20),
                   decoration: BoxDecoration(
-                    color: Colors.white, borderRadius: BorderRadius.circular(24),
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(24),
                     border: Border.all(color: accentColor.withValues(alpha: 0.3), width: 2),
                     boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.05), blurRadius: 10, offset: const Offset(0, 4))],
                   ),
@@ -245,7 +281,8 @@ class KanaScreen extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Container(
-                        width: 60, height: 60,
+                        width: 60,
+                        height: 60,
                         decoration: BoxDecoration(color: accentColor.withValues(alpha: 0.1), shape: BoxShape.circle),
                         child: const Icon(Icons.smart_toy, color: accentColor, size: 32),
                       ),
@@ -254,7 +291,7 @@ class KanaScreen extends StatelessWidget {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            const Text('ÐžÐ±ÑŠÑÑÐ½ÐµÐ½Ð¸Ðµ Ð¾Ñ‚ ÐÐ¸:', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16, color: Colors.black87)),
+                            Text(AppLoc.lang.value == 'en' ? 'Aya explains:' : '\u041e\u0431\u044a\u044f\u0441\u043d\u0435\u043d\u0438\u0435 \u043e\u0442 \u0410\u0438:', style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16, color: Colors.black87)),
                             const SizedBox(height: 4),
                             Text(tip, style: const TextStyle(fontSize: 15, color: Colors.black54, height: 1.4)),
                           ],
@@ -281,7 +318,7 @@ class KanaScreen extends StatelessWidget {
   }
 
   Widget _buildResults(BuildContext context, KanaResults state) {
-    const accentColor = AppColors.errorPink;
+    const accentColor = Color(0xFFE91E63);
     return Scaffold(
       backgroundColor: const Color(0xFFFFF5F8),
       body: Center(
@@ -296,7 +333,11 @@ class KanaScreen extends StatelessWidget {
             Text('${AppLoc.t('kana_accuracy')}: ${state.accuracy.toStringAsFixed(1)}%', style: const TextStyle(fontSize: 32, fontWeight: FontWeight.bold, color: accentColor)),
             const SizedBox(height: 48),
             ElevatedButton(
-              style: ElevatedButton.styleFrom(backgroundColor: accentColor, padding: const EdgeInsets.symmetric(horizontal: 48, vertical: 20), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(999))),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: accentColor,
+                padding: const EdgeInsets.symmetric(horizontal: 48, vertical: 20),
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(999)),
+              ),
               onPressed: () => context.read<KanaBloc>().add(const KanaRetryEvent()),
               child: Text(AppLoc.t('kana_retry'), style: const TextStyle(fontSize: 20, color: Colors.white, fontWeight: FontWeight.bold)),
             ),

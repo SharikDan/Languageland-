@@ -18,8 +18,7 @@ class KanaSelectEvent extends KanaEvent {
 }
 
 class KanaCheckEvent extends KanaEvent {
-  final bool isCorrect;
-  const KanaCheckEvent({required this.isCorrect});
+  const KanaCheckEvent();
 }
 
 class KanaNextEvent extends KanaEvent {
@@ -30,7 +29,6 @@ class KanaRetryEvent extends KanaEvent {
   const KanaRetryEvent();
 }
 
-// Вот это событие мы добавили для кнопки озвучки!
 class KanaPlaySoundEvent extends KanaEvent {
   const KanaPlaySoundEvent();
 }
