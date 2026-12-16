@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:ayas_languageland/models/achievement.dart';
 import 'package:ayas_languageland/models/card_progress.dart';
+import 'package:ayas_languageland/logic/services/app_localizations.dart';
 import 'dart:convert';
 
 class AppState {
@@ -65,7 +66,10 @@ class AppState {
       isTTSEnabled = prefs.getBool('isTTSEnabled') ?? true;
       userName = prefs.getString('userName') ?? '';
       userAvatar = prefs.getString('userAvatar') ?? '';
+
+      // Обновляем слушатели темы и языка
       themeNotifier.value = isDarkMode;
+      AppLoc.lang.value = languageCode;
 
       print('AppState loaded: xp=$xp, level=$level, cards=${cards.length}');
     } catch (e) {
@@ -183,6 +187,8 @@ class AppState {
 
   static void setLanguage(String code) {
     languageCode = code;
+    AppLoc.lang.value = code; // <-- обязательно!
+    save();
   }
 
   static Future<void> resetProgress() async {
