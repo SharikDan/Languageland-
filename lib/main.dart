@@ -1,7 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_gemma/flutter_gemma.dart';
-import 'package:flutter_gemma_mediapipe/flutter_gemma_mediapipe.dart';
 import 'package:ayas_languageland/logic/services/app_state.dart';
 import 'package:ayas_languageland/logic/services/app_localizations.dart';
 import 'package:ayas_languageland/logic/services/audio_service.dart';
@@ -17,14 +15,10 @@ void main() async {
     DeviceOrientation.landscapeLeft,
     DeviceOrientation.landscapeRight,
   ]);
+
   await SystemChrome.setEnabledSystemUIMode(SystemUiMode.immersiveSticky);
 
   try {
-    // Регистрируем движок MediaPipe для обработки .task моделей
-    await FlutterGemma.initialize(
-      inferenceEngines: [MediaPipeEngine()],
-    );
-
     await AppState.load();
     await AudioService.init();
     await TtsService.instance.init();
